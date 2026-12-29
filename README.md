@@ -1,5 +1,7 @@
 # PassGuard
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-008577.svg)](LICENSE)
+
 **SkillMe Cybersecurity · Week 1**  |  Python 3.10+  |  63 automated tests  |  Offline
 
 A local Python CLI that rates a sample password and explains which rules it missed. Built by Zeshan Ali for the SkillMe cybersecurity internship.
@@ -49,3 +51,7 @@ For a manual check, verify that characters stay hidden, y repeats the prompt, an
 ## Development notes
 
 I used ChatGPT for coding assistance, debugging and test design. I ran the CLI and test suite locally in PyCharm. The four public inputs above reproduce the cases in my Week 1 demo.
+
+## License
+
+PassGuard is distributed under the [MIT License](LICENSE). Copyright © 2026 Zeshan Ali.
