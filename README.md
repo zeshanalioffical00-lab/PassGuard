@@ -55,3 +55,9 @@ I used ChatGPT for coding assistance, debugging and test design. I ran the CLI a
 ## License
 
 PassGuard is distributed under the [MIT License](LICENSE). Copyright © 2026 Zeshan Ali.
+
+## Internship
+
+I built PassGuard during my remote [cybersecurity internship](https://www.skill-me-intern.in/internships/cybersecurity) at [SkillMe](https://www.skill-me-intern.in/). The SkillMe team reviewed and approved my Week 1 milestone, **Password Strength Rules in Python**.
+
+[Verified proof of work](https://www.skill-me-intern.in/portfolio.html?student_id=4620) · [Week 1 demo on LinkedIn](https://www.linkedin.com/posts/zeshan-ali-265aa4403_skillme-cybersecurityinternship-internship-ugcPost-7543574902176444417-UkNf/)
