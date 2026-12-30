@@ -270,7 +270,7 @@ class TestPassGuard(unittest.TestCase):
                 self.assertIn("cancelled", out.getvalue())
 
     def test_sample_ratings(self):
-        for sample, score in [("abc123", 0), ("BlueSky42", 66), ("Demo!River2026#", 100)]:
+        for sample, score in [("abc123", 0), ("BlueSky42", 66), ("Demo!River2026#", 80)]:
             with self.subTest(sample=sample):
                 self.assertEqual(passguard.calculate_score(sample), score)
 
@@ -278,6 +278,59 @@ class TestPassGuard(unittest.TestCase):
         for size in range(101):
             score = passguard.calculate_score(("ABc1!" * 21)[:size])
             self.assertTrue(0 <= score <= 100)
+
+
+class WeekTwoTests(unittest.TestCase):
+    def test_baseline_preserved(self):
+        self.assertEqual(passguard.base_score("Demo!River2026#"), 100)
+
+    def test_guide_example(self):
+        sample = "Password2024!"
+        self.assertEqual(set(passguard.detect_patterns(sample)), {"Common word", "Year"})
+        self.assertEqual(passguard.check_strength(passguard.calculate_score(sample)), "Weak")
+
+    def test_entropy(self):
+        import math
+        for sample, pool in [("abc", 26), ("A2", 36), ("aA1!", 94), ("a A1!", 95)]:
+            with self.subTest(pool=pool):
+                self.assertAlmostEqual(passguard.estimate_entropy(sample), len(sample)*math.log2(pool))
+
+    def test_empty_entropy(self):
+        self.assertEqual(passguard.estimate_entropy(""), 0)
+
+    def test_uncased_text(self):
+        self.assertEqual(passguard.estimate_entropy("山河"), 2)
+
+    def test_sequences(self):
+        for run in ["qWeR", "4321", "asdf", "zxcv", "dcba", "1234"]:
+            with self.subTest(run=run):
+                self.assertIn("Sequence", passguard.detect_patterns(run))
+
+    def test_short_run(self):
+        self.assertFalse(passguard.detect_patterns("aab12"))
+
+    def test_repeated_run(self):
+        self.assertIn("Repeated character", passguard.detect_patterns("Cloud!!!7"))
+
+    def test_embedded_word(self):
+        self.assertLess(passguard.calculate_score("R8!WeLcOmE-Mist9"), 50)
+
+    def test_long_sequence_penalty(self):
+        self.assertEqual(passguard.calculate_score("Cedar!River7qwer"), 80)
+
+    def test_year(self):
+        self.assertIn("Year", passguard.detect_patterns("X2004!"))
+
+    def test_multiple_signals(self):
+        self.assertLess(passguard.calculate_score("Cedar!River2004aaa"), 50)
+
+    def test_report(self):
+        with patch("getpass.getpass", return_value="Password2024!"), patch("sys.stdout", new=StringIO()) as out:
+            passguard.main()
+            report = out.getvalue()
+            for label in ["bits", "Common word", "Year", "Weak"]:
+                self.assertIn(label, report)
+            self.assertNotIn("2024", report)
 
 
 if __name__ == "__main__":

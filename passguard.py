@@ -1,6 +1,8 @@
 """PassGuard | Local password rule checker by Zeshan Ali."""
 
 import getpass
+import math
+import re
 import os
 import sys
 import unicodedata
@@ -8,7 +10,8 @@ import warnings
 from pathlib import Path
 
 # Plain output for redirected streams and terminals without ANSI support.
-COLOR = sys.stdout.isatty() and "NO_COLOR" not in os.environ
+COLOR = (sys.stdout.isatty() and "NO_COLOR" not in os.environ
+         and (os.name != "nt" or "WT_SESSION" in os.environ))
 
 
 class Fore:
@@ -23,7 +26,7 @@ def display(message):
 
 
 def load_common_passwords():
-    file_path = Path(__file__).with_name("common_passwords.txt")
+    file_path = Path(__file__).with_name("common.txt")
 
     try:
         with file_path.open("r", encoding="utf-8") as file:
@@ -39,7 +42,7 @@ def load_common_passwords():
         return passwords
 
     except FileNotFoundError:
-        raise SystemExit("Error: common_passwords.txt not found.")
+        raise SystemExit("Error: common.txt not found.")
 
     except PermissionError:
         raise SystemExit("Error: Permission denied.")
@@ -79,7 +82,42 @@ def repeated_block(pw):
     return bool(pw) and pw in (pw + pw)[1:-1]
 
 
-def calculate_score(pw):
+def estimate_entropy(pw):
+    """Idealized bits assuming independent draws from the observed classes."""
+    if not pw:
+        return 0.0
+    pool = sum(size for size, check in (
+        (26, has_lower), (26, has_upper), (10, has_digit), (32, has_symbol)
+    ) if check(pw))
+    if " " in pw:
+        pool += 1
+    extra = {c for c in pw if c != " " and not (
+        c.islower() or c.isupper() or c.isdigit() or has_symbol(c)
+    )}
+    return len(pw) * math.log2(max(1, pool + len(extra)))
+
+
+ROWS = ("1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm", "abcdefghijklmnopqrstuvwxyz")
+SEQUENCES = {line[i:i+4] for row in ROWS for line in (row, row[::-1])
+             for i in range(len(line) - 3)}
+
+
+def detect_patterns(pw):
+    """Return only category names and advice, never input fragments."""
+    folded = pw.casefold()
+    flags = {}
+    if any(word.isalpha() and word in folded for word in COMMON_PASSWORDS):
+        flags["Common word"] = "Choose unrelated words outside the sample list."
+    if re.search(r"(?:19|20)[0-9]{2}", pw):
+        flags["Year"] = "Remove predictable dates and years."
+    if any(seq in folded for seq in SEQUENCES):
+        flags["Sequence"] = "Avoid consecutive keys, letters or digits."
+    if re.search(r"(.)\1{2}", pw):
+        flags["Repeated character"] = "Avoid runs of three or more identical characters."
+    return flags
+
+
+def base_score(pw):
     if pw.casefold() in COMMON_PASSWORDS:
         return 0
     score = check_length(pw)
@@ -98,6 +136,16 @@ def calculate_score(pw):
     if len(pw) < 8 or len(set(pw)) < 4 or repeated_block(pw):
         score = min(score, 49)
     return score
+
+
+def calculate_score(pw):
+    score = base_score(pw)
+    if score < 50:  # Already Weak under Week 1 rules.
+        return score
+    flags = detect_patterns(pw)
+    if "Common word" in flags or len(flags) >= 2:
+        return min(score, 49)
+    return max(0, score - 20 * len(flags))
 
 
 def check_strength(score):
@@ -136,6 +184,8 @@ def get_suggestions(pw):
     elif repeated_block(pw):
         tips.append("Replace repeated blocks with unrelated words.")
 
+    for label, advice in detect_patterns(pw).items():
+        tips.append(f"{label}: {advice}")
     return tips
 
 
@@ -143,7 +193,7 @@ def progress_bar(score):
     filled = score // 5
     empty = 20 - filled
 
-    bar = "█" * filled + "░" * empty
+    bar = "#" * filled + "-" * empty
 
     return bar
 
@@ -161,7 +211,7 @@ def main():
     display(Fore.CYAN + "=" * 50)
     display(Fore.CYAN + "PASSGUARD".center(50))
     display(Fore.CYAN + "Password Strength Analyzer".center(50))
-    display(Fore.CYAN + "Version 1.1".center(50))
+    display(Fore.CYAN + "Version 2.0".center(50))
     display(Fore.CYAN + "=" * 50)
 
     try:
@@ -195,11 +245,13 @@ def main():
     display(Fore.CYAN + "-" * 50)
 
     display(f"Password Length : {len(pw)} characters")
+    display(f"Est. entropy    : {estimate_entropy(pw):.1f} bits (idealized)")
+    display(f"Week 1 baseline : {base_score(pw)}/100")
     display(f"Rule Score      : {score}/100")
     display(color + f"Strength        : {strength}")
     display(color + f"Progress        : {progress_bar(score)}")
 
-    display(Fore.CYAN + "\nSECURITY RECOMMENDATIONS")
+    display(Fore.CYAN + "\nPATTERNS & RECOMMENDATIONS")
     display(Fore.CYAN + "-" * 50)
 
     if suggestions:
