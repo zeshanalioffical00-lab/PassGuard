@@ -58,6 +58,13 @@ PassGuard is distributed under the [MIT License](LICENSE). Copyright © 2026 Zes
 
 ## Internship
 
-I built PassGuard during my remote [cybersecurity internship](https://www.skill-me-intern.in/internships/cybersecurity) at [SkillMe](https://www.skill-me-intern.in/). The SkillMe team reviewed and approved my Week 1 milestone, **Password Strength Rules in Python**.
+I built PassGuard during my remote [cybersecurity internship](https://www.skill-me-intern.in/internships/cybersecurity?utm_source=github&utm_medium=readme&utm_campaign=project_readme) at [SkillMe](https://www.skill-me-intern.in/?utm_source=github&utm_medium=readme). The SkillMe team reviewed and approved both milestones below.
 
-[Verified proof of work](https://www.skill-me-intern.in/portfolio.html?student_id=4620) · [Week 1 demo on LinkedIn](https://www.linkedin.com/posts/zeshan-ali-265aa4403_skillme-cybersecurityinternship-internship-ugcPost-7543574902176444417-UkNf/)
+[![SkillMe cybersecurity internship](https://img.shields.io/static/v1?label=SkillMe&message=cybersecurity%20internship&color=4f46e5)](https://www.skill-me-intern.in/portfolio.html?student_id=4620)
+
+| Week | Milestone | Status | LinkedIn |
+| --- | --- | --- | --- |
+| 1 | Password Strength Rules in Python | Approved | [Week 1 demo](https://www.linkedin.com/posts/zeshan-ali-265aa4403_skillme-cybersecurityinternship-internship-ugcPost-7543574902176444417-UkNf/) |
+| 2 | Entropy and Common Password Detection | Approved | [Week 2 demo](https://www.linkedin.com/feed/update/urn:li:ugcPost:7543924644693565440/) |
+
+[Verified Proof of Work](https://www.skill-me-intern.in/portfolio.html?student_id=4620)
